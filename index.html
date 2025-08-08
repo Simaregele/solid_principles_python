@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOLID Principles in Python</title>
+  <!-- AOS Animation Library -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #333333;
+      --accent: #5a67d8;
+      --code-bg: #2d2d2d;
+      --code-text: #f8f8f2;
+      --bad: #e53e3e;
+      --good: #48bb78;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      animation: fadeInDown 1s ease;
+    }
+    section {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: var(--accent);
+      position: relative;
+      animation: fadeInLeft 0.8s ease;
+    }
+    .guidelines {
+      margin: 10px 0 15px 0;
+      padding-left: 20px;
+    }
+    .guidelines li {
+      margin-bottom: 5px;
+    }
+    .example {
+      margin-top: 1rem;
+    }
+    .bad-code, .good-code {
+      border-left: 4px solid;
+      padding-left: 10px;
+      margin-bottom: 1rem;
+      animation: fadeInCode 0.8s ease;
+    }
+    .bad-code { border-color: var(--bad); }
+    .good-code { border-color: var(--good); }
+    .example h3 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1rem;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+    code {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 14px;
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeInCode {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 data-aos="fade-down">SOLID Principles in Python</h1>
+
+    <section id="srp" data-aos="fade-up" data-aos-delay="100">
+      <h2>1. Single Responsibility Principle (SRP)</h2>
+      <p>Каждый класс отвечает за одну задачу. Это означает, что все методы класса должны быть тесно связаны одной общей ответственностью. Если методы обслуживают разные аспекты логики, их стоит вынести в отдельные классы.</p>
+      <ul class="guidelines">
+        <li>Есть ли у класса более одной причины для изменения?</li>
+        <li>Выполняет ли класс только одну функцию или можно разделить логику?</li>
+        <li>Можно ли выделить часть ответственности в отдельный класс или функцию?</li>
+        <li>Методы работают с одними и теми же данными/состоянием или обслуживают разные сущности?</li>
+        <li>Становится ли класс слишком большим или сложным (более ~200 строк)?</li>
+      </ul>
+      <div class="example bad-code">
+        <h3>Неправильно</h3>
+        <pre><code class="language-python">class Report:
+    def generate(self):
+        # генерирует данные
+        pass
+    def print(self):
+        # печатает отчет
+        pass</code></pre>
+      </div>
+      <div class="example good-code">
+        <h3>Правильно</h3>
+        <pre><code class="language-python">class ReportGenerator:
+    def generate(self):
+        # генерирует данные
+        pass
+
+class ReportPrinter:
+    def print(self, report):
+        # печатает отчет
+        pass</code></pre>
+      </div>
+    </section>
+
+    <section id="ocp" data-aos="fade-up" data-aos-delay="200">
+      <h2>2. Open/Closed Principle (OCP)</h2>
+      <p>Классы открыты для расширения, но закрыты для изменения:</p>
+      <ul class="guidelines">
+        <li>Можно ли добавить новую функциональность без изменения существующего кода?</li>
+        <li>Нужно ли модифицировать класс при добавлении нового типа поведения?</li>
+        <li>Используются ли абстракции для расширения функциональности?</li>
+      </ul>
+      <div class="example bad-code">
+        <h3>Неправильно</h3>
+        <pre><code class="language-python">def calculate_area(shape):
+    if shape['type'] == 'circle':
+        return 3.14 * shape['radius'] ** 2
+    elif shape['type'] == 'rectangle':
+        return shape['width'] * shape['height']</code></pre>
+      </div>
+      <div class="example good-code">
+        <h3>Правильно</h3>
+        <pre><code class="language-python">from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self): pass
+
+class Circle(Shape):
+    def __init__(self, radius): self.radius = radius
+    def area(self): return 3.14 * self.radius ** 2
+
+class Rectangle(Shape):
+    def __init__(self, w, h): self.w, self.h = w, h
+    def area(self): return self.w * self.h
+
+# calculate_area остается без изменений:
+def calculate_area(shape: Shape):
+    return shape.area()</code></pre>
+      </div>
+    </section>
+
+    <section id="lsp" data-aos="fade-up" data-aos-delay="300">
+      <h2>3. Liskov Substitution Principle (LSP)</h2>
+      <p>Наследник должен заменить базовый класс без ошибок:</p>
+      <ul class="guidelines">
+        <li>Может ли подкласс заменить суперкласс без изменения поведения программы?</li>
+        <li>Не приводит ли переопределение метода к неожиданным исключениям?</li>
+        <li>Соблюдаются ли все предположения клиентов о базовом классе?</li>
+      </ul>
+      <div class="example bad-code">
+        <h3>Неправильно</h3>
+        <pre><code class="language-python">class Bird:
+    def fly(self): print("Лечу")
+
+class Ostrich(Bird):
+    def fly(self): raise NotImplementedError("Страус не летает")</code></pre>
+      </div>
+      <div class="example good-code">
+        <h3>Правильно</h3>
+        <pre><code class="language-python">class Bird: pass
+
+class FlyingBird(Bird):
+    def fly(self): print("Лечу")
+
+class Ostrich(Bird):
+    # не наследует FlyingBird, fly не доступен
+    pass</code></pre>
+      </div>
+    </section>
+
+    <section id="isp" data-aos="fade-up" data-aos-delay="400">
+      <h2>4. Interface Segregation Principle (ISP)</h2>
+      <p>Разделение интерфейсов на узкоспециализированные:</p>
+      <ul class="guidelines">
+        <li>Зависят ли клиенты от методов, которые они не используют?</li>
+        <li>Можно ли разделить один интерфейс на несколько более мелких?</li>
+        <li>Есть ли ненужные методы, реализованные в классах?</li>
+      </ul>
+      <div class="example bad-code">
+        <h3>Неправильно</h3>
+        <pre><code class="language-python">from abc import ABC, abstractmethod
+
+class Worker(ABC):
+    @abstractmethod
+    def work(self): pass
+    @abstractmethod
+    def eat(self): pass
+
+class Robot(Worker):
+    def work(self): print("Работаю")
+    def eat(self): raise NotImplementedError("Не ест")</code></pre>
+      </div>
+      <div class="example good-code">
+        <h3>Правильно</h3>
+        <pre><code class="language-python">from abc import ABC, abstractmethod
+
+class Workable(ABC):
+    @abstractmethod
+    def work(self): pass
+
+class Eatable(ABC):
+    @abstractmethod
+    def eat(self): pass
+
+class Human(Workable, Eatable):
+    def work(self): print("Работаю")
+    def eat(self): print("Кушаю")
+
+class Robot(Workable):
+    def work(self): print("Работаю")</code></pre>
+      </div>
+    </section>
+
+    <section id="dip" data-aos="fade-up" data-aos-delay="500">
+      <h2>5. Dependency Inversion Principle (DIP)</h2>
+      <p>Зависимости от абстракций, а не от конкретных классов:</p>
+      <ul class="guidelines">
+        <li>Зависит ли высокоуровневый модуль напрямую от низкоуровневого?</li>
+        <li>Используются ли абстракции и интерфейсы для связи между модулями?</li>
+        <li>Можно ли заменить конкретный класс другим при помощи DI без изменений?</li>
+      </ul>
+      <div class="example bad-code">
+        <h3>Неправильно</h3>
+        <pre><code class="language-python">class MySQLConnection:
+    def connect(self):
+        print("Подключение к MySQL")
+
+class UserRepository:
+    def __init__(self):
+        self.db = MySQLConnection()</code></pre>
+      </div>
+      <div class="example good-code">
+        <h3>Правильно</h3>
+        <pre><code class="language-python">from abc import ABC, abstractmethod
+
+class DBConnection(ABC):
+    @abstractmethod
+    def connect(self): pass
+
+class MySQLConnection(DBConnection):
+    def connect(self): print("Подключение к MySQL")
+
+class UserRepository:
+    def __init__(self, db: DBConnection): self.db = db
+
+# Использование:
+if __name__ == "__main__":
+    conn = MySQLConnection()
+    repo = UserRepository(conn)
+    repo.db.connect()</code></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- AOS Script -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true });
+  </script>
+</body>
+</html>
